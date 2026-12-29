@@ -45,6 +45,10 @@ cd sap-practice-simulator
 4. **Privacy by default.** Do not send learner data to a server without an explicit, documented design decision.
 5. **Incremental architecture.** Improve the working prototype in small, reviewable steps rather than rewriting everything at once.
 
+## Try the first FI exercise
+
+Open [`gl-journal-practice.html`](gl-journal-practice.html) in a modern browser (or serve the repository with VS Code Live Server) to try the first General Ledger journal-entry validation exercise. It uses fictional accounts and the shared accounting validation module. Validation does not post a real SAP document.
+
 ## Planned direction
 
 The next development milestones are documented in [the roadmap](docs/ROADMAP.md). The proposed architecture and current constraints are in [the architecture notes](docs/ARCHITECTURE.md).
