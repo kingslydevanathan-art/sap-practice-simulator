@@ -13,6 +13,10 @@ This roadmap is intentionally incremental. Items are plans until implemented, te
 
 ## Milestone 1 — Accounting domain specification
 
+- [x] Implement a first pure journal-entry validation function using integer minor units.
+- [x] Add unit tests for balanced/unbalanced entries, inactive/missing accounts and invalid amounts.
+- [x] Add a standalone browser-based journal-entry practice page using the validation module.
+
 - [ ] Define company-code and currency assumptions for the training environment.
 - [ ] Define a small, fictional chart of accounts.
 - [ ] Specify journal-entry draft, validation, posting and reversal behavior.
