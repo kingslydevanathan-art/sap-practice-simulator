@@ -61,4 +61,4 @@ Contributions, bug reports and educational-content corrections are welcome. Plea
 
 ## License
 
-A license has not yet been selected for this repository. Until a license is added, the default copyright rules apply; do not assume the code is available for reuse, redistribution or modification. A suitable open-source license will be selected before the project is promoted for external contributions.
+The project is licensed under the [MIT License](LICENSE). Check the license and any third-party notices before redistributing bundled or incorporated components.
