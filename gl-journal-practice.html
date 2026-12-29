@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice balanced journal entries in an independent educational SAP FI simulator.">
+  <title>General Ledger Journal Practice | SAP Practice Simulator</title>
+  <style>
+    :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172b4d;background:#f3f6fa;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}a{color:#075aa5}
+    header{background:#123e68;color:white;padding:22px max(20px,calc((100% - 1000px)/2))}
+    header p{margin:6px 0 0;color:#d7e7f5;font-size:14px}
+    main{max-width:1000px;margin:28px auto;padding:0 18px 48px}
+    .notice{background:#fff8e8;border:1px solid #e8cc88;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.5}
+    .panel{background:white;border:1px solid #d8e1eb;border-radius:12px;padding:20px;margin-top:18px;box-shadow:0 3px 12px #17324d0a}
+    h1{font-size:23px;margin:0}h2{font-size:17px;margin:0 0 12px}
+    .muted{color:#62758a;font-size:13px;line-height:1.5}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+    button{border:1px solid #9eb3c8;background:#f7fafc;color:#17466e;padding:9px 13px;border-radius:7px;font-weight:600;cursor:pointer}
+    button.primary{background:#075aa5;color:white;border-color:#075aa5}
+    button:hover{filter:brightness(.97)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #82bdf1;outline-offset:2px}
+    .table-wrap{overflow-x:auto}
+    table{border-collapse:collapse;width:100%;min-width:680px}
+    th,td{border-bottom:1px solid #e4eaf0;padding:10px 8px;text-align:left;font-size:13px}
+    th{color:#52677c;background:#f8fafc;font-weight:600}
+    input,select{width:100%;padding:9px;border:1px solid #bdcbd8;border-radius:6px;background:#fff;color:#172b4d}
+    .amount{max-width:150px;text-align:right;font-variant-numeric:tabular-nums}
+    .totals{display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;font-size:14px}
+    .totals strong{font-variant-numeric:tabular-nums}
+    .status{margin-top:14px;border-radius:8px;padding:13px 14px;font-size:14px;line-height:1.55}
+    .status.success{background:#eaf7ef;border:1px solid #a8d9b8;color:#14532d}
+    .status.error{background:#fff0ef;border:1px solid #e9b5b0;color:#8a211b}
+    .status.neutral{background:#eef5fb;border:1px solid #c5d8e9;color:#234b6d}
+    ul{margin:8px 0 0;padding-left:20px}li{margin:3px 0}
+    footer{margin-top:20px;color:#6b7c8e;font-size:12px}
+    @media(max-width:600px){header{padding:18px}main{margin-top:16px}.panel{padding:14px}h1{font-size:20px}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>General Ledger · Journal Entry Practice</h1>
+  <p>Learn the double-entry accounting check before a simulated posting.</p>
+</header>
+<main>
+  <div class="notice"><strong>Educational simulation only.</strong> This independent project is not affiliated with SAP SE and does not connect to an SAP system. Use fictional practice data only.</div>
+  <section class="panel" aria-labelledby="document-heading">
+    <h2 id="document-heading">Document details</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+      <label class="muted">Company code
+        <input id="company-code" value="1000" maxlength="4" autocomplete="off">
+      </label>
+      <label class="muted">Currency
+        <select id="currency"><option value="INR">INR – Indian Rupee</option><option value="USD">USD – US Dollar</option><option value="EUR">EUR – Euro</option></select>
+      </label>
+      <label class="muted">Document date
+        <input id="document-date" type="date">
+      </label>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="lines-heading">
+    <h2 id="lines-heading">Journal line items</h2>
+    <p class="muted">Enter an amount on either the debit or credit side of each line. Amounts are entered in the selected currency and checked to two decimal places.</p>
+    <div class="toolbar">
+      <button type="button" id="sample-entry">Load sample entry</button>
+      <button type="button" id="add-line">Add line item</button>
+      <button type="button" id="clear-entry">Clear</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">G/L account</th><th scope="col">Description</th><th scope="col">Debit</th><th scope="col">Credit</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody id="line-items"></tbody>
+      </table>
+    </div>
+    <div class="totals">
+      <span>Debit: <strong id="debit-total">₹0.00</strong></span>
+      <span>Credit: <strong id="credit-total">₹0.00</strong></span>
+    </div>
+    <div class="toolbar">
+      <button class="primary" type="button" id="validate-entry">Validate journal entry</button>
+    </div>
+    <div id="validation-result" class="status neutral" role="status" aria-live="polite">Enter at least two line items, then validate your journal entry.</div>
+  </section>
+  <section class="panel">
+    <h2>What this exercise checks</h2>
+    <ul class="muted">
+      <li>Company code and currency are provided.</li>
+      <li>At least two lines reference active G/L accounts.</li>
+      <li>Each line has one non-zero side: debit or credit.</li>
+      <li>Debit and credit totals balance exactly in minor currency units.</li>
+    </ul>
+    <p class="muted">Validation does not post a real accounting document. Document posting, fiscal-period checks, tax and account/company-code configuration are not implemented in this exercise yet.</p>
+  </section>
+  <footer><a href="./index.html">Return to the main simulator</a> · <a href="https://github.com/kingslydevanathan-art/sap-practice-simulator">Source repository</a></footer>
+</main>
+<script type="module">
+  import { validateJournalEntry } from "./src/core/accounting/journal-entry.mjs";
+
+  const accounts = [
+    { accountNumber: "100000", description: "Cash at bank", active: true },
+    { accountNumber: "110000", description: "Accounts receivable", active: true },
+    { accountNumber: "200000", description: "Accounts payable", active: true },
+    { accountNumber: "300000", description: "Owner's equity", active: true },
+    { accountNumber: "400000", description: "Service revenue", active: true },
+    { accountNumber: "500000", description: "Office expense", active: true },
+    { accountNumber: "999999", description: "Blocked demo account", active: false },
+  ];
+
+  const body = document.querySelector("#line-items");
+  const result = document.querySelector("#validation-result");
+  const currency = document.querySelector("#currency");
+  const descriptions = new Map(accounts.map((account) => [account.accountNumber, account.description]));
+
+  function money(minor) {
+    const amount = minor / 100;
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency: currency.value }).format(amount);
+  }
+
+  function parseMinor(value) {
+    const normalized = value.trim();
+    if (!normalized) return 0;
+    if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+    const [whole, fraction = ""] = normalized.split(".");
+    const minor = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
+    return Number.isSafeInteger(minor) ? minor : null;
+  }
+
+  function addLine({ accountNumber = "100000", debit = "", credit = "" } = {}) {
+    const row = document.createElement("tr");
+    const accountCell = document.createElement("td");
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "G/L account");
+    accounts.forEach((account) => {
+      const option = document.createElement("option");
+      option.value = account.accountNumber;
+      option.textContent = account.accountNumber + (account.active ? "" : " (inactive)");
+      option.selected = account.accountNumber === accountNumber;
+      select.append(option);
+    });
+    accountCell.append(select);
+
+    const descriptionCell = document.createElement("td");
+    descriptionCell.textContent = descriptions.get(accountNumber) || "Unknown account";
+    select.addEventListener("change", () => {
+      descriptionCell.textContent = descriptions.get(select.value) || "Unknown account";
+    });
+
+    const debitCell = document.createElement("td");
+    const debitInput = document.createElement("input");
+    debitInput.className = "amount";
+    debitInput.inputMode = "decimal";
+    debitInput.placeholder = "0.00";
+    debitInput.value = debit;
+    debitInput.setAttribute("aria-label", "Debit amount");
+    debitCell.append(debitInput);
+
+    const creditCell = document.createElement("td");
+    const creditInput = document.createElement("input");
+    creditInput.className = "amount";
+    creditInput.inputMode = "decimal";
+    creditInput.placeholder = "0.00";
+    creditInput.value = credit;
+    creditInput.setAttribute("aria-label", "Credit amount");
+    creditCell.append(creditInput);
+
+    const actionCell = document.createElement("td");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", "Remove line item");
+    remove.addEventListener("click", () => { row.remove(); updateTotals(); });
+    actionCell.append(remove);
+    [select, debitInput, creditInput].forEach((control) => control.addEventListener("input", updateTotals));
+    row.append(accountCell, descriptionCell, debitCell, creditCell, actionCell);
+    body.append(row);
+    updateTotals();
+  }
+
+  function collectLines() {
+    return [...body.rows].map((row) => {
+      const inputs = row.querySelectorAll("input");
+      return {
+        accountNumber: row.querySelector("select").value,
+        debitMinor: parseMinor(inputs[0].value),
+        creditMinor: parseMinor(inputs[1].value),
+      };
+    });
+  }
+
+  function updateTotals() {
+    let debit = 0, credit = 0, valid = true;
+    for (const line of collectLines()) {
+      if (line.debitMinor === null || line.creditMinor === null) { valid = false; break; }
+      debit += line.debitMinor;
+      credit += line.creditMinor;
+    }
+    document.querySelector("#debit-total").textContent = valid ? money(debit) : "Check amount format";
+    document.querySelector("#credit-total").textContent = valid ? money(credit) : "Check amount format";
+  }
+
+  function showStatus(message, kind = "neutral") {
+    result.className = "status " + kind;
+    result.replaceChildren();
+    if (Array.isArray(message)) {
+      const heading = document.createElement("strong");
+      heading.textContent = "Please correct the following:";
+      const list = document.createElement("ul");
+      message.forEach((item) => { const li = document.createElement("li"); li.textContent = item; list.append(li); });
+      result.append(heading, list);
+    } else {
+      result.textContent = message;
+    }
+  }
+
+  document.querySelector("#add-line").addEventListener("click", () => addLine());
+  document.querySelector("#clear-entry").addEventListener("click", () => {
+    body.replaceChildren(); addLine(); addLine(); showStatus("Entry cleared. Add your practice amounts and validate.");
+  });
+  document.querySelector("#sample-entry").addEventListener("click", () => {
+    body.replaceChildren();
+    addLine({ accountNumber: "500000", debit: "1500.00" });
+    addLine({ accountNumber: "100000", credit: "1500.00" });
+    showStatus("Sample loaded: office expense debit and cash credit. Validate it to see the result.");
+  });
+  document.querySelector("#validate-entry").addEventListener("click", () => {
+    const lines = collectLines();
+    if (lines.some((line) => line.debitMinor === null || line.creditMinor === null)) {
+      showStatus("Enter valid non-negative amounts with no more than two decimal places.", "error");
+      return;
+    }
+    const validation = validateJournalEntry({
+      companyCode: document.querySelector("#company-code").value.trim(),
+      currency: currency.value,
+      lines,
+    }, accounts);
+    if (validation.valid) {
+      showStatus("Balanced journal entry! Debit and credit totals are " + money(validation.totals.debitMinor) + ". This is validated only; no document has been posted.", "success");
+    } else {
+      showStatus(validation.errors, "error");
+    }
+  });
+  currency.addEventListener("change", updateTotals);
+  document.querySelector("#document-date").value = new Date().toISOString().slice(0, 10);
+  addLine(); addLine();
+</script>
+</body>
+</html>
